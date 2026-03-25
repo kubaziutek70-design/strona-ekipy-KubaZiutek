@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-TEAM HUB - Clicker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f121d;
+            color: white;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .hex-bg {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            background: #e63946;
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s;
+            cursor: pointer;
+            box-shadow: 0 0 50px rgba(230, 57, 70, 0.5);
+        }
+
+        .hex-bg:active {
+            transform: scale(0.95);
+        }
+
+        .hex-inner {
+            font-size: 100px;
+            font-weight: 900;
+            color: #1a1e2e;
+        }
+
+        .click-particle {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            font-weight: bold;
+            z-index: 50;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-100px) scale(1.5); }
+        }
+
+        .upgrade-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .upgrade-blue { border-color: #3b82f6; box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
+        .upgrade-green { border-color: #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
+        .upgrade-orange { border-color: #f59e0b; box-shadow: 0 0 15px rgba(245, 158, 11, 0.3); }
+
+        .glow-text {
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <nav class="flex items-center justify-between px-8 py-4 bg-[#1a1e2e] border-b border-gray-800">
+        <div class="flex items-center gap-2">
+            <div class="bg-white text-[#1a1e2e] w-8 h-8 flex items-center justify-center rounded font-bold">K</div>
+            <span class="font-black tracking-tighter text-xl">K-TEAM HUB</span>
+        </div>
+        <div class="hidden md:flex gap-6 text-gray-400 font-medium">
+            <a href="#" class="hover:text-white">Panel</a>
+            <a href="#" class="hover:text-white">Graj</a>
+            <a href="#" class="text-white bg-red-500 px-4 py-1 rounded-full">Graj</a>
+            <a href="#" class="hover:text-white">Sklep</a>
+        </div>
+        <div class="flex items-center gap-2 bg-[#252a3d] px-4 py-2 rounded-full border border-gray-700">
+            <i class="fas fa-coins text-yellow-500"></i>
+            <span id="balance" class="font-bold text-yellow-400">0 KC</span>
+        </div>
+    </nav>
+
+    <main class="flex-grow flex flex-col items-center justify-center p-4 gap-12">
+        
+        <!-- Game Area -->
+        <div class="relative flex flex-col items-center">
+            <div id="click-area" class="hex-bg group">
+                <div class="hex-inner">K</div>
+                <!-- Pulsing lines decoration -->
+                <div class="absolute -inset-4 border-2 border-red-500/20 rounded-full animate-ping"></div>
+            </div>
+            
+            <button class="mt-8 bg-yellow-400 text-black font-black px-12 py-2 rounded-full shadow-lg hover:bg-yellow-300 transition-colors uppercase italic">
+                Klik!
+            </button>
+
+            <div class="mt-4 flex items-center gap-2 text-gray-400 bg-black/20 px-4 py-1 rounded-full border border-white/5">
+                <span>Szansa na KC</span>
+                <div class="w-10 h-5 bg-gray-700 rounded-full relative">
+                    <div id="chance-slider" class="absolute top-1 left-1 w-3 h-3 bg-red-500 rounded-full transition-all"></div>
+                </div>
+                <span id="chance-text" class="font-bold text-white">10%</span>
+            </div>
+        </div>
+
+        <!-- Upgrades Section -->
+        <div class="w-full max-w-5xl bg-[#161b2a] rounded-3xl p-8 border border-white/5 shadow-2xl">
+            <h2 class="text-4xl font-black italic text-center mb-8 flex items-center justify-center gap-4">
+                ULEPSZENIA <i class="fas fa-cog text-gray-500"></i>
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Upgrade 1 -->
+                <div class="upgrade-card upgrade-blue rounded-2xl p-6 flex flex-col items-center text-center gap-4">
+                    <div class="text-4xl">🚀</div>
+                    <h3 class="font-bold text-xl uppercase">Szybsze Klikanie</h3>
+                    <p class="text-sm text-gray-400">Zwiększa bazową ilość KC za udany klik o +1.</p>
+                    <button onclick="buyUpgrade('power')" id="btn-upgrade-power" class="mt-auto w-full py-3 bg-yellow-400 text-black font-bold rounded-xl hover:bg-yellow-300 transition-colors">
+                        KUP ZA 500 KC
+                    </button>
+                    <p id="lvl-power" class="text-xs text-blue-400 font-bold">Poziom: 0</p>
+                </div>
+
+                <!-- Upgrade 2 -->
+                <div class="upgrade-card upgrade-green rounded-2xl p-6 flex flex-col items-center text-center gap-4">
+                    <div class="text-4xl">🍀</div>
+                    <h3 class="font-bold text-xl uppercase">Więcej Szans</h3>
+                    <p class="text-sm text-gray-400">Zwiększa szansę na drop KC o 5%.</p>
+                    <button onclick="buyUpgrade('chance')" id="btn-upgrade-chance" class="mt-auto w-full py-3 bg-yellow-400 text-black font-bold rounded-xl hover:bg-yellow-300 transition-colors">
+                        KUP ZA 750 KC
+                    </button>
+                    <p id="lvl-chance" class="text-xs text-green-400 font-bold">Poziom: 0</p>
+                </div>
+
+                <!-- Upgrade 3 -->
+                <div class="upgrade-card upgrade-orange rounded-2xl p-6 flex flex-col items-center text-center gap-4">
+                    <div class="text-4xl">📦</div>
+                    <h3 class="font-bold text-xl uppercase">Mega Bonus</h3>
+                    <p class="text-sm text-gray-400">Dodaje mnożnik punktów (x2, x3...).</p>
+                    <button onclick="buyUpgrade('multi')" id="btn-upgrade-multi" class="mt-auto w-full py-3 bg-yellow-400 text-black font-bold rounded-xl hover:bg-yellow-300 transition-colors">
+                        KUP ZA 1200 KC
+                    </button>
+                    <p id="lvl-multi" class="text-xs text-orange-400 font-bold">Poziom: 0</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container" class="fixed bottom-4 right-4 flex flex-col gap-2"></div>
+
+    <script>
+        // State
+        let balance = 0;
+        let clickPower = 5;
+        let dropChance = 10;
+        let multiplier = 1;
+
+        let levels = {
+            power: 0,
+            chance: 0,
+            multi: 0
+        };
+
+        let prices = {
+            power: 500,
+            chance: 750,
+            multi: 1200
+        };
+
+        // Elements
+        const balanceEl = document.getElementById('balance');
+        const clickArea = document.getElementById('click-area');
+        const chanceText = document.getElementById('chance-text');
+        const chanceSlider = document.getElementById('chance-slider');
+
+        // Logic
+        function updateUI() {
+            balanceEl.innerText = `${Math.floor(balance)} KC`;
+            chanceText.innerText = `${dropChance}%`;
+            chanceSlider.style.left = `${(dropChance / 100) * 20}px`; // Simple visual offset
+
+            // Update Buttons
+            document.getElementById('btn-upgrade-power').innerText = `KUP ZA ${prices.power} KC`;
+            document.getElementById('btn-upgrade-chance').innerText = `KUP ZA ${prices.chance} KC`;
+            document.getElementById('btn-upgrade-multi').innerText = `KUP ZA ${prices.multi} KC`;
+
+            // Update Levels
+            document.getElementById('lvl-power').innerText = `Poziom: ${levels.power}`;
+            document.getElementById('lvl-chance').innerText = `Poziom: ${levels.chance}`;
+            document.getElementById('lvl-multi').innerText = `Poziom: ${levels.multi}`;
+        }
+
+        function createParticle(x, y, text, color = "text-yellow-400") {
+            const particle = document.createElement('div');
+            particle.className = `click-particle ${color}`;
+            particle.innerText = text;
+            particle.style.left = `${x}px`;
+            particle.style.top = `${y}px`;
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 1000);
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = "bg-red-600 text-white px-6 py-3 rounded-lg shadow-xl animate-bounce";
+            toast.innerText = msg;
+            document.getElementById('toast-container').appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        clickArea.addEventListener('mousedown', (e) => {
+            const roll = Math.random() * 100;
+            
+            if (roll <= dropChance) {
+                const gain = clickPower * multiplier;
+                balance += gain;
+                createParticle(e.pageX, e.pageY, `+${gain} KC`);
+            } else {
+                createParticle(e.pageX, e.pageY, "Pudło!", "text-gray-500");
+            }
+            updateUI();
+        });
+
+        function buyUpgrade(type) {
+            const price = prices[type];
+            if (balance >= price) {
+                balance -= price;
+                levels[type]++;
+                
+                if (type === 'power') {
+                    clickPower += 2;
+                    prices.power = Math.floor(prices.power * 1.5);
+                } else if (type === 'chance') {
+                    if (dropChance < 95) dropChance += 5;
+                    prices.chance = Math.floor(prices.chance * 1.8);
+                } else if (type === 'multi') {
+                    multiplier += 0.5;
+                    prices.multi = Math.floor(prices.multi * 2.2);
+                }
+                
+                updateUI();
+            } else {
+                showToast("Nie masz wystarczającej ilości KC!");
+            }
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
